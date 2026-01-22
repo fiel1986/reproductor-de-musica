@@ -1,4 +1,3 @@
-# Importar todas las librerías necesarias
 import pygame
 import os
 import math
@@ -7,34 +6,28 @@ from pygame import mixer
 import tkinter as tk
 from tkinter import filedialog
 
-# Inicializar todos los módulos de pygame
 pygame.init()
 mixer.init() 
 
-# Configurar la ventana principal
 WIDTH, HEIGHT = 900, 600
 window = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Reproductor de Música")
 
-# --- Paleta de Colores y Fuentes ---
 BACKGROUND = (25, 20, 35)      
 PRIMARY = (118, 75, 162)      
 SECONDARY = (58, 175, 169)   
 ACCENT = (239, 71, 111)      
 TEXT_COLOR = (240, 240, 250)   
 
-# Colores para Botones 3D
 BUTTON_BASE = (70, 45, 120)    
 BUTTON_HIGHLIGHT = (100, 75, 150) 
 BUTTON_SHADOW = (40, 25, 65)   
 BUTTON_ACTIVE = (50, 30, 80)   
 
-# Configurar diferentes tamaños de fuentes
 font_small = pygame.font.SysFont("sans-serif", 16)
 font_medium = pygame.font.SysFont("sans-serif", 20)
 font_large = pygame.font.SysFont("sans-serif", 32, bold=True)
 
-# --- Variables de estado del reproductor ---
 songs = []
 current_song_index = 0
 paused = False
@@ -43,24 +36,20 @@ volume = 1.0
 current_time = 0
 song_length = 1
 
-# --- Variables para el scroll de la playlist ---
 playlist_scroll_offset = 0
 MAX_PLAYLIST_ITEMS = 4
 is_dragging_volume = False 
 
-# --- Definir áreas rectangulares (Rects) para los botones ---
 
-# Botón "Cargar Canciones"
+
 load_button_rect = pygame.Rect(20, 20, 180, 40)
 
-# Configuración para botones de control (play, pause, next, prev)
 button_size = 60
 button_spacing = 20
 total_controls_width = (button_size * 3) + (button_spacing * 2)
 controls_start_x = (WIDTH - total_controls_width) / 2
 controls_y = 350
 
-# Crear rectángulos para los botones de control
 prev_button_rect = pygame.Rect(controls_start_x, controls_y, button_size, button_size)
 play_pause_button_rect = pygame.Rect(controls_start_x + button_size + button_spacing, controls_y, button_size, button_size)
 next_button_rect = pygame.Rect(controls_start_x + (button_size + button_spacing) * 2, controls_y, button_size, button_size)
@@ -68,7 +57,6 @@ next_button_rect = pygame.Rect(controls_start_x + (button_size + button_spacing)
 
 playlist_area = pygame.Rect(50, 480, WIDTH - 100, 120)
 
-# --- FIN DE AJUSTES DE VARIABLES DE CONFIGURACIÓN ---
 
 def load_songs():
     """ Abre un diálogo para que el usuario seleccione archivos de audio """
@@ -158,24 +146,19 @@ def draw_3d_button(surface, rect, text_label, is_hovering, is_pressed=False):
    
     pygame.draw.rect(surface, shadow_color, (rect.x + relief, rect.y + relief, rect.width, rect.height), border_radius=5)
     
-    # 3. Dibujar la luz (borde superior e izquierdo)
     if not is_pressed:
         pygame.draw.rect(surface, light_color, (rect.x, rect.y, rect.width - relief, rect.height - relief), border_radius=5)
     
-    # 4. Dibujar el cuerpo principal
     body_x = rect.x + relief if is_pressed else rect.x
     body_y = rect.y + relief if is_pressed else rect.y
     body_rect = pygame.Rect(body_x, body_y, rect.width - relief, rect.height - relief)
     pygame.draw.rect(surface, base_color, body_rect, border_radius=5)
     
-    # 5. Dibujar el texto
     text_surface = font_medium.render(text_label, True, TEXT_COLOR)
     text_rect = text_surface.get_rect(center=body_rect.center)
     surface.blit(text_surface, text_rect)
-# --- FIN DE draw_3d_button ---
 
 def draw_window():
-    """ Función principal que dibuja todos los elementos en la ventana """
     window.fill(BACKGROUND)
     
     draw_visualization()
@@ -190,7 +173,6 @@ def draw_window():
     pygame.display.update()
 
 def draw_visualization():
-    """ Dibuja efectos visuales que reaccionan al audio (ondas de sonido) """
     bar_width = 8
     num_bars = WIDTH // bar_width
     
@@ -215,7 +197,6 @@ def draw_visualization():
         pygame.draw.rect(window, color, (x, 150 - height, bar_width - 2, height * 2))
 
 def draw_album_art_placeholder():
-    """ Dibuja un placeholder para la portada del álbum """
     album_art_size = 180
     x = (WIDTH - album_art_size) / 2
     y = 170
@@ -229,7 +210,6 @@ def draw_album_art_placeholder():
     window.blit(note_text, text_rect)
 
 def draw_song_info():
-    """ Dibuja el título y artista de la canción actual """
     if songs:
         song = songs[current_song_index]
         
@@ -240,14 +220,11 @@ def draw_song_info():
         window.blit(artist, (WIDTH / 2 - artist.get_width() / 2, 65))
 
 def draw_controls():
-    """ Dibuja todos los botones de control (cargar, play/pause, next, prev) """
     mouse_pos = pygame.mouse.get_pos()
     
-    # --- Botón "Cargar Canciones" (USANDO FUNCIÓN 3D) ---
     is_pressed = load_button_rect.collidepoint(mouse_pos) and pygame.mouse.get_pressed()[0]
     draw_3d_button(window, load_button_rect, "Cargar Canciones", load_button_rect.collidepoint(mouse_pos), is_pressed)
     
-    # --- Botón "Anterior" ---
     color = BUTTON_HIGHLIGHT if prev_button_rect.collidepoint(mouse_pos) else BUTTON_BASE
     pygame.draw.circle(window, color, prev_button_rect.center, button_size // 2)
     
@@ -260,7 +237,6 @@ def draw_controls():
                      (prev_button_rect.centerx - 12, prev_button_rect.centery - 12), 
                      (prev_button_rect.centerx - 12, prev_button_rect.centery + 12), 3)
     
-    # --- Botón "Play/Pause" ---
     is_active = play_pause_button_rect.collidepoint(mouse_pos) or music_playing
     color = ACCENT if is_active else BUTTON_BASE
     pygame.draw.circle(window, color, play_pause_button_rect.center, button_size // 2)
@@ -277,7 +253,6 @@ def draw_controls():
         pygame.draw.rect(window, TEXT_COLOR, 
                          (play_pause_button_rect.centerx + 4, play_pause_button_rect.centery - 12, 8, 24))
     
-    # --- Botón "Siguiente" ---
     color = BUTTON_HIGHLIGHT if next_button_rect.collidepoint(mouse_pos) else BUTTON_BASE
     pygame.draw.circle(window, color, next_button_rect.center, button_size // 2)
     
@@ -291,7 +266,6 @@ def draw_controls():
                      (next_button_rect.centerx + 12, next_button_rect.centery + 12), 3)
 
 def draw_progress_bar():
-    """ Dibuja barra de progreso de la canción actual """
     global current_time
     
     bar_y = 440
@@ -314,7 +288,6 @@ def draw_progress_bar():
     window.blit(total_text, (bar_start_x + bar_width - total_text.get_width(), bar_y + 15))
 
 def draw_volume_control():
-    """ Dibuja el control deslizante de volumen (Posición Ajustada) """
     
     bar_y = 85 
     bar_width = 100 
@@ -330,7 +303,6 @@ def draw_volume_control():
     window.blit(volume_text, (bar_x, bar_y - 20))
 
 def draw_playlist():
-    """ Dibuja la lista de reproducción con scroll """
     if not songs:
         no_songs = font_medium.render("Haz clic en 'Cargar Canciones' para empezar", True, TEXT_COLOR)
         window.blit(no_songs, (WIDTH/2 - no_songs.get_width()/2, 500))
@@ -374,7 +346,6 @@ def draw_scrollbar():
 
 
 def handle_drag(pos):
-    """ Maneja el arrastre del mouse (MOUSEMOTION) para el control de volumen. """
     global volume, is_dragging_volume
     
     bar_y = 85 
@@ -390,7 +361,6 @@ def handle_drag(pos):
         mixer.music.set_volume(volume)
 
 def handle_click(pos):
-    """ Maneja todos los clics del mouse en la interfaz (MOUSEBUTTONDOWN) """
     global paused, volume, songs, is_dragging_volume
 
     if load_button_rect.collidepoint(pos):
@@ -425,24 +395,20 @@ def handle_click(pos):
         if paused:
             mixer.music.pause()
             
-    # --- Detección de clic inicial para ARRASTRE DE VOLUMEN ---
     bar_x = WIDTH - 120
     bar_width = 100
     bar_y = 85
     
     if bar_x <= pos[0] <= bar_x + bar_width and bar_y - 10 <= pos[1] <= bar_y + 10:
         is_dragging_volume = True
-        handle_drag(pos) # Aplica volumen inmediatamente al hacer clic
+        handle_drag(pos) 
             
-    # --- Clic en la Playlist (seleccionar canción) ---
     elif playlist_area.collidepoint(pos) and songs:
-        # 510 es la posición Y de la primera línea de texto de la lista
         clicked_index = playlist_scroll_offset + (pos[1] - 510) // 25 
         if 0 <= clicked_index < len(songs):
             load_and_play_song(clicked_index)
 
 def main():
-    """ Función principal del programa - Bucle principal del reproductor """
     global playlist_scroll_offset, is_dragging_volume
     clock = pygame.time.Clock()
     running = True
@@ -465,17 +431,14 @@ def main():
                 if event.button == 1:
                     handle_click(event.pos)
                     
-            # Fin del arrastre de volumen
             elif event.type == pygame.MOUSEBUTTONUP:
                 if event.button == 1:
                     is_dragging_volume = False
                     
-            # Arrastre de volumen activo
             elif event.type == pygame.MOUSEMOTION:
                 if is_dragging_volume:
                     handle_drag(event.pos)
             
-            # Scroll de la playlist
             elif event.type == pygame.MOUSEWHEEL:
                 if playlist_area.collidepoint(pygame.mouse.get_pos()) and songs:
                     playlist_scroll_offset -= event.y
@@ -491,3 +454,4 @@ def main():
 if __name__ == "__main__":
 
     main()
+
